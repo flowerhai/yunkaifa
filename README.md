@@ -39,7 +39,150 @@
 ~~~
 
 
-## 服务 API 文档
+## 出摊赚了吗服务 API 文档
+
+本服务用于承载「出摊赚了吗」的云托管后端能力：
+
+- 出摊记录新增、查询、详情、删除、清空
+- 最近记录和月度汇总
+- 摊主资料与常用固定成本设置
+- 四类经营计算的服务端复算
+
+用户隔离：
+
+- 微信云托管会在请求头中注入 `x-wx-openid`。
+- 本服务用 `x-wx-openid` 作为 `owner_openid`，隔离每个用户的数据。
+- 本地调试没有该请求头时，会使用 `local-dev-openid`。
+
+### `GET /api/health`
+
+健康检查。
+
+```json
+{
+  "code": 0,
+  "data": {
+    "status": "ok",
+    "openid": "local-dev-openid",
+    "time": "2026-07-02T09:00:00"
+  }
+}
+```
+
+### `POST /api/calculate`
+
+只计算，不保存。
+
+```json
+{
+  "type": "daily",
+  "input": {
+    "revenue": 980,
+    "boothFee": 120,
+    "purchaseCost": 380,
+    "packagingCost": 40,
+    "transportCost": 30
+  }
+}
+```
+
+### `POST /api/records`
+
+保存一条记录。服务端会按 `type` 重新计算 `result`。
+
+```json
+{
+  "type": "daily",
+  "title": "东门夜市",
+  "date": "2026-07-02",
+  "input": {
+    "date": "2026-07-02",
+    "stallName": "东门夜市",
+    "revenue": 980,
+    "boothFee": 120,
+    "purchaseCost": 380
+  }
+}
+```
+
+支持类型：
+
+- `daily`
+- `breakeven`
+- `product`
+- `clearance`
+
+### `GET /api/records`
+
+查询记录列表。
+
+参数：
+
+- `type`：可选，默认 `all`
+- `page`：可选，默认 `1`
+- `pageSize`：可选，默认 `50`
+
+### `GET /api/records/recent`
+
+查询最近记录。
+
+参数：
+
+- `limit`：可选，默认 `3`
+
+### `GET /api/records/monthly-summary`
+
+查询月度日结汇总。
+
+参数：
+
+- `month`：可选，格式 `YYYY-MM`
+
+### `GET /api/records/{id}`
+
+查询记录详情。
+
+### `DELETE /api/records/{id}`
+
+删除单条记录。
+
+### `DELETE /api/records`
+
+清空当前用户的全部出摊记录。
+
+### `GET /api/settings`
+
+读取摊主资料与默认成本设置。
+
+### `PUT /api/settings`
+
+保存摊主资料与默认成本设置。
+
+```json
+{
+  "settings": {
+    "profile": {
+      "ownerName": "阿星",
+      "stallName": "阿星柠檬茶",
+      "businessType": "饮品",
+      "mainLocation": "东门夜市",
+      "phone": ""
+    },
+    "fixedCosts": {
+      "boothFee": "120",
+      "transportCost": "30",
+      "laborCost": "",
+      "utilityCost": "",
+      "equipmentCost": "",
+      "otherFixedCost": "",
+      "packageCost": "1",
+      "lossRate": "5"
+    }
+  }
+}
+```
+
+## 模板计数器 API
 
 ### `GET /api/count`
 

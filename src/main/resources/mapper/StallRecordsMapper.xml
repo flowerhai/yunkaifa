@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.tencent.wxcloudrun.dao.StallRecordsMapper">
+
+    <resultMap id="stallRecordMapper" type="com.tencent.wxcloudrun.model.StallRecord">
+        <id property="id" column="id"/>
+        <result property="ownerOpenId" column="owner_openid"/>
+        <result property="type" column="type"/>
+        <result property="title" column="title"/>
+        <result property="date" column="biz_date"/>
+        <result property="inputJson" column="input_json"/>
+        <result property="resultJson" column="result_json"/>
+        <result property="createdAt" column="created_at" javaType="java.time.LocalDateTime"/>
+        <result property="updatedAt" column="updated_at" javaType="java.time.LocalDateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.tencent.wxcloudrun.model.StallRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `StallRecords`(
+            `owner_openid`, `type`, `title`, `biz_date`, `input_json`, `result_json`
+        ) VALUES (
+            #{ownerOpenId}, #{type}, #{title}, #{date}, #{inputJson}, #{resultJson}
+        )
+    </insert>
+
+    <select id="list" resultMap="stallRecordMapper">
+        SELECT `id`, `owner_openid`, `type`, `title`, `biz_date`, `input_json`, `result_json`, `created_at`, `updated_at`
+        FROM `StallRecords`
+        WHERE `owner_openid` = #{ownerOpenId}
+        <if test="type != null and type != '' and type != 'all'">
+            AND `type` = #{type}
+        </if>
+        ORDER BY `created_at` DESC, `id` DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="recent" resultMap="stallRecordMapper">
+        SELECT `id`, `owner_openid`, `type`, `title`, `biz_date`, `input_json`, `result_json`, `created_at`, `updated_at`
+        FROM `StallRecords`
+        WHERE `owner_openid` = #{ownerOpenId}
+        ORDER BY `created_at` DESC, `id` DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findById" resultMap="stallRecordMapper">
+        SELECT `id`, `owner_openid`, `type`, `title`, `biz_date`, `input_json`, `result_json`, `created_at`, `updated_at`
+        FROM `StallRecords`
+        WHERE `id` = #{id}
+          AND `owner_openid` = #{ownerOpenId}
+        LIMIT 1
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM `StallRecords`
+        WHERE `id` = #{id}
+          AND `owner_openid` = #{ownerOpenId}
+        LIMIT 1
+    </delete>
+
+    <delete id="clearAll">
+        DELETE FROM `StallRecords`
+        WHERE `owner_openid` = #{ownerOpenId}
+    </delete>
+
+    <select id="listDailyByMonth" resultMap="stallRecordMapper">
+        SELECT `id`, `owner_openid`, `type`, `title`, `biz_date`, `input_json`, `result_json`, `created_at`, `updated_at`
+        FROM `StallRecords`
+        WHERE `owner_openid` = #{ownerOpenId}
+          AND `type` = 'daily'
+          AND `biz_date` LIKE CONCAT(#{monthPrefix}, '%')
+        ORDER BY `biz_date` DESC, `id` DESC
+        LIMIT 1000
+    </select>
+</mapper>
+
